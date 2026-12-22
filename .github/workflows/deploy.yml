@@ -1,0 +1,42 @@
+name: 웹페이지 배포
+
+# 데이터나 화면이 올라오면 웹페이지를 다시 만든다. 요약은 하지 않는다 (유료 API 없음).
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "data/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 배포 파일 묶기
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+          cp -r data _site/data
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
