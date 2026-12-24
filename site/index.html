@@ -138,6 +138,8 @@ ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height
 .ch{padding:6px 0 26px;scroll-margin-top:84px}
 .ch h2{font-size:23px;line-height:1.4;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 .ch h2 span{background:linear-gradient(transparent 60%,var(--mark) 60%)}
+.ch.hit h2 span{animation:hit 1.6s ease-out}
+@keyframes hit{0%,45%{background-color:var(--accent-soft);box-shadow:0 0 0 6px var(--accent-soft)}100%{background-color:transparent;box-shadow:0 0 0 6px transparent}}
 .ch p{margin:0 0 13px;font-size:17px;line-height:1.75}
 .rows{margin:4px 0 16px;border-top:1px solid var(--line)}
 .rows div{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
@@ -276,18 +278,30 @@ function drawStory(){
     <div class="srcs">출처 ${(c.src||[]).map(a=>`<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('')}</div></section>`).join('')
     +`<div class="jump">${rel.map(o=>`<a href="#issue-${o.id}">이어지는 이슈: ${esc(o.short.join(' '))} →</a>`).join('')}${nx&&!rel.includes(nx)?`<a href="#issue-${nx.id}">다음 이슈: ${esc(nx.short.join(' '))} →</a>`:''}</div>`;
 }
+/* 누른 장은 화면이 더 내려가지 못해도 바로 표시한다. 읽는 사람이 다시 움직이면 풀린다. */
+let held=null, tick=0;
 function go(k){
   if(k.startsWith('rel:')){location.hash='issue-'+k.slice(4);return;}
-  if(k==='core')window.scrollTo({top:0,behavior:'smooth'});
-  else document.getElementById(k).scrollIntoView({behavior:'smooth',block:'start'});
+  held=k;mark(k);
+  if(k==='core'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  const c=document.getElementById(k);
+  document.querySelectorAll('.ch.hit').forEach(x=>x.classList.remove('hit'));
+  void c.offsetWidth;c.classList.add('hit');
+  c.scrollIntoView({behavior:'smooth',block:'start'});
 }
-let tick=0;
+['wheel','touchmove','keydown','pointerdown'].forEach(n=>addEventListener(n,()=>{held=null;},{passive:true,capture:true}));
+/* 읽는 기준선은 보통 화면 위쪽이고, 글 끝에 가까워지면 아래로 내려가 남은 장을 차례로 지난다. */
+function reading(){
+  const h=innerHeight, max=document.documentElement.scrollHeight-h, base=Math.min(h*.35,260), zone=Math.min(h,max);
+  const line=zone>0?base+(h-base)*Math.max(0,1-(max-scrollY)/zone):base;
+  let k='core';document.querySelectorAll('.ch').forEach(c=>{if(c.getBoundingClientRect().top<=line)k=c.id;});
+  return k;
+}
 addEventListener('scroll',()=>{
   if(!cur||$('#view').hidden||tick)return;
   tick=requestAnimationFrame(()=>{tick=0;
-    let k='core';document.querySelectorAll('.ch').forEach(c=>{if(c.getBoundingClientRect().top<=Math.min(innerHeight*.35,260))k=c.id;});
-    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4&&chs(cur).length)k='c'+(chs(cur).length-1);
-    if(k!==node)mark(k);});
+    if(held)return;
+    const k=reading();if(k!==node)mark(k);});
 },{passive:true});
 $('#graph').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)go(g.dataset.k);});
 $('#graph').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.node');if(!g)return;e.preventDefault();go(g.dataset.k);});
@@ -302,7 +316,7 @@ function route(){
   if(i&&wasList)listY=window.scrollY;
   $('#list').hidden=!!i;$('#view').hidden=!i;
   if(!i&&!wasList)window.scrollTo(0,listY);
-  if(i){cur=i;seen[i.id]=seen[i.id]||new Set();
+  if(i){cur=i;held=null;seen[i.id]=seen[i.id]||new Set();
     $('#dtitle').textContent=i.title;$('#done').textContent=i.one;drawGraph();drawStory();mark('core');window.scrollTo(0,0);}
 }
 addEventListener('hashchange',route);
