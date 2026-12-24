@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한눈 · 오늘의 이슈 10</title>
-<meta name="claude:search" content="오늘의 주요 뉴스 이슈 10개를 불릿 다섯 줄과 대표 사진으로 요약해 보여주는 한국어 뉴스 요약 사이트입니다. 이슈를 누르면 배경, 쟁점, 입장, 여론, 최신 진행, 이력을 방사형 지식 그래프로 따라가며 볼 수 있습니다. 흰 카드와 파란 강조색을 쓴 깔끔한 화면이며 휴대폰과 PC 모두에 맞춰집니다.">
+<meta name="claude:search" content="오늘의 주요 뉴스 이슈 10개를 세 줄 요약과 대표 사진으로 보여주고, 누르면 왜 그런 일이 생겼는지를 질문을 따라가는 이야기로 읽는 한국어 뉴스 사이트입니다. 이야기의 각 장이 방사형 지식 그래프로 이어져 지금 읽는 위치를 알 수 있습니다. 흰 카드와 파란 강조색을 쓴 깔끔한 화면이며 휴대폰과 PC 모두에 맞춰집니다.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 배치 생각: 목록은 사진 + 순위 카드 격자, 상세는 왼쪽 방사형 그래프 + 오른쪽 불릿 패널 (폰에서는 위아래) */
+/* 배치 생각: 목록은 사진 + 순위 카드 격자. 상세는 왼쪽 방사형 그래프가 따라오고 오른쪽에서 질문별 이야기를 읽어 내려간다 (폰에서는 세 줄 요약, 그래프, 이야기 순) */
 :root{
   --bg:#F4F5F7; --surface:#FFFFFF; --ink:#16181D; --muted:#646B78; --line:#E2E5EA;
   --accent:#2F54EB; --accent-soft:#E9EEFF; --on-accent:#FFFFFF; --mark:#FFE98A;
@@ -98,9 +98,10 @@ ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height
 .crumbs .here{color:var(--ink);font-weight:700}
 .dhead h1{font-size:clamp(24px,4.2vw,32px);line-height:1.3;letter-spacing:-.02em;margin:0 0 4px;text-wrap:balance}
 .dhead p{margin:0 0 18px;color:var(--muted)}
-.detail{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-@media (min-width:900px){.detail{grid-template-columns:minmax(0,440px) minmax(0,1fr);align-items:start}.graphbox{position:sticky;top:76px}}
-.graphbox,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+.detail{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;grid-template-areas:"q" "g" "s"}
+.quick{grid-area:q}.graphbox{grid-area:g}.story{grid-area:s}
+@media (min-width:900px){.detail{grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-areas:"g q" "g s";grid-template-rows:auto 1fr;column-gap:36px}.graphbox{position:sticky;top:76px;align-self:start}}
+.graphbox,.quick{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
 .graphbox{padding:10px 10px 12px}
 .graphbox svg{display:block;width:100%;max-width:460px;margin:0 auto;height:auto}
 .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:12.5px;color:var(--muted);padding:0 8px}
@@ -126,21 +127,23 @@ ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height
 .node.rel text{font-size:13.5px;font-weight:600;fill:var(--muted)}
 .node:focus-visible circle{stroke:var(--accent);stroke-width:4}
 .node:focus{outline:none}
-.ring{fill:none;stroke:var(--accent);stroke-width:2;opacity:.35}
 .hero{position:relative;border-radius:12px;overflow:hidden;margin:0 0 16px;aspect-ratio:16/9;background:var(--line)}
 .hero img{width:100%;height:100%;object-fit:cover;display:block}
 
-.panel{padding:20px 22px 18px;scroll-margin-top:76px}
-.kind{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:4px 11px;border-radius:999px}
-.panel h2{font-size:22px;letter-spacing:-.015em;margin:10px 0 14px}
-.panel ul.pts li{font-size:16.5px}
-.panel ul.pts li b{font-weight:700}
-.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:1px}
-ol.tl{list-style:none;margin:0;padding:0;border-left:2px solid var(--line);margin-left:6px;display:flex;flex-direction:column;gap:14px}
-ol.tl li{position:relative;padding-left:18px;font-size:16px;line-height:1.5}
-ol.tl li::before{content:"";position:absolute;left:-7px;top:.5em;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--accent)}
-ol.tl li.next::before{border-style:dashed}
-ol.tl time{display:block;font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.quick{padding:18px 20px}
+.quick>b{font-size:14px;color:var(--accent)}
+.quick ul.pts{margin-top:8px}
+.quick ul.pts li{font-size:16.5px}
+.story{max-width:680px}
+.ch{padding:6px 0 26px;scroll-margin-top:84px}
+.ch h2{font-size:23px;line-height:1.4;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.ch h2 span{background:linear-gradient(transparent 60%,var(--mark) 60%)}
+.ch p{margin:0 0 13px;font-size:17px;line-height:1.75}
+.rows{margin:4px 0 16px;border-top:1px solid var(--line)}
+.rows div{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.rows dt{flex:0 0 30%;font-size:15px;line-height:1.5;color:var(--muted)}
+.rows dd{margin:0;font-size:16px;line-height:1.6;min-width:0;white-space:pre-line}
+.rows strong{display:block;font-size:19px;line-height:1.4;font-variant-numeric:tabular-nums}
 .bars{display:flex;flex-direction:column;gap:14px;margin-bottom:16px}
 .bar .bl{font-size:14.5px;font-weight:700;margin-bottom:6px}
 .bar .bl small{font-weight:500;color:var(--muted);margin-left:6px}
@@ -150,12 +153,9 @@ ol.tl time{display:block;font-size:13px;font-weight:700;color:var(--accent);font
 .track .b{background:var(--yes)}
 .bar .bv{display:flex;justify-content:space-between;font-size:13.5px;margin-top:5px;font-variant-numeric:tabular-nums}
 .bar .bv b:first-child{color:var(--no)} .bar .bv b:last-child{color:var(--yes)}
-.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
-.pager button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:600}
-.pager button.nx{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-left:auto}
-.srcs{margin-top:16px;font-size:13px;color:var(--muted)}
-.srcs a{display:inline-block;margin:0 10px 4px 0;text-underline-offset:3px}
-.jump{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.srcs{font-size:13px;line-height:1.7;color:var(--muted)}
+.srcs a{margin-right:10px;text-underline-offset:3px}
+.jump{margin-top:4px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px}
 .jump a{text-decoration:none;font-weight:700;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:8px 14px;display:inline-block}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -170,12 +170,12 @@ ol.tl time{display:block;font-size:13px;font-weight:700;color:var(--accent);font
 
   <main id="list">
     <div class="intro">
-      <h1>바쁜 날에도, 이슈는 다섯 줄이면 충분해요</h1>
-      <p>오늘의 이슈 10개를 다섯 줄씩 정리했습니다. 더 궁금한 이슈는 눌러서 배경, 여론, 진행 상황을 따라가 보세요.</p>
+      <h1>오늘의 이슈 10, 왜 그런지까지</h1>
+      <p>바쁘면 세 줄만 읽고, 궁금하면 눌러서 뒷이야기까지 읽어 보세요.</p>
     </div>
     <div class="tabs" id="tabs" role="group" aria-label="분야 고르기"></div>
     <div class="grid" id="grid"><p class="state">오늘의 이슈를 불러오는 중입니다.</p></div>
-    <p class="note"><b>읽는 법</b> · AI가 보도를 모아 요약합니다. 요약은 틀릴 수 있으니 중요한 내용은 각 이슈의 출처 기사에서 확인해 주세요. 사진의 저작권은 표시된 언론사에 있습니다.</p>
+    <p class="note"><b>읽는 법</b> · AI가 여러 보도를 모아 쓴 글입니다. 틀릴 수 있으니 중요한 내용은 장마다 달린 출처 기사에서 확인해 주세요. 사진의 저작권은 표시된 언론사에 있습니다.</p>
   </main>
 
   <main id="view" hidden>
@@ -185,27 +185,18 @@ ol.tl time{display:block;font-size:13px;font-weight:700;color:var(--accent);font
     </div>
     <div class="dhead"><h1 id="dtitle"></h1><p id="done"></p></div>
     <div class="detail">
+      <section class="quick" id="quick"></section>
       <div class="graphbox">
         <div id="graph"></div>
-        <div class="legend"><span><i class="lg cur"></i>지금 보는 곳</span><span><i class="lg seen"></i>이미 본 곳</span><span><i class="lg rel"></i>이어지는 다른 이슈</span></div>
+        <div class="legend"><span><i class="lg cur"></i>지금 읽는 곳</span><span><i class="lg seen"></i>읽은 곳</span><span><i class="lg rel"></i>이어지는 다른 이슈</span></div>
       </div>
-      <section class="panel" id="panel" aria-live="polite"></section>
+      <div class="story" id="story"></div>
     </div>
   </main>
 </div>
 
 <script>
 const CATS={pol:{n:'정치',c:'--pol'},eco:{n:'경제',c:'--eco'},int:{n:'국제',c:'--int'},soc:{n:'사회',c:'--soc'},tech:{n:'IT·과학',c:'--tech'},spo:{n:'스포츠',c:'--spo'},ent:{n:'연예',c:'--ent'}};
-const KIND={
-  core:{l:'핵심',q:'무슨 일인가요?'},
-  bg:{l:'배경',q:'왜 이슈가 됐나요?'},
-  issue:{l:'쟁점',q:'무엇이 문제인가요?'},
-  sides:{l:'입장',q:'누가 뭐라고 하나요?'},
-  poll:{l:'여론',q:'사람들은 어떻게 보나요?'},
-  now:{l:'최신',q:'지금 어디까지 왔나요?'},
-  hist:{l:'이력',q:'어떤 순서로 흘러왔나요?'}
-};
-const ORDER=['bg','issue','sides','poll','now','hist'];
 let ISSUES=[];
 
 const $=s=>document.querySelector(s);
@@ -213,7 +204,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const byId=id=>ISSUES.find(x=>x.id===id);
 const catOf=i=>CATS[i.cat]||CATS.soc;
 const catVar=i=>`style="--cat:var(${catOf(i).c})"`;
-const has=(i,k)=>{const v=i.n&&i.n[k];if(!v)return false;if(k==='poll')return (v.bars&&v.bars.length)||(v.pts&&v.pts.length);return v.length>0;};
+const chs=i=>i.story||[];
 let filter='all', cur=null, node='core';
 const seen={};
 
@@ -242,54 +233,65 @@ function drawList(){
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||b.disabled)return;filter=b.dataset.k;drawTabs();drawList();});
 
+/* 그래프: 가운데가 세 줄 요약, 둘레가 이야기의 각 장과 이어지는 다른 이슈 */
+function twoLines(t){
+  if(t.length<=4)return [t];
+  const sp=[...t].map((c,x)=>c===' '?x:-1).filter(x=>x>0), mid=t.length/2;
+  if(sp.length){const x=sp.reduce((a,b)=>Math.abs(b-mid)<Math.abs(a-mid)?b:a);return [t.slice(0,x),t.slice(x+1)];}
+  const x=Math.ceil(mid);return [t.slice(0,x),t.slice(x)];
+}
 function nodesOf(i){
-  const a=ORDER.filter(k=>has(i,k)).map(k=>({k,label:[KIND[k].l]}));
-  (i.rel||[]).forEach(id=>{const r=byId(id);if(r)a.push({k:'rel:'+id,label:r.short,rel:id});});
+  const a=chs(i).map((c,x)=>({k:'c'+x,label:twoLines(c.k),name:c.q}));
+  (i.rel||[]).forEach(id=>{const r=byId(id);if(r)a.push({k:'rel:'+id,label:r.short,rel:id,name:'다른 이슈: '+r.title});});
   return a;
 }
 function drawGraph(){
-  const i=cur, ns=nodesOf(i), W=440, C=220, R=150, s=seen[i.id];
+  const i=cur, ns=nodesOf(i), W=440, C=220, R=150;
   const pos=ns.map((n,x)=>{const a=(-90+x*360/ns.length)*Math.PI/180;return{...n,x:C+R*Math.cos(a),y:C+R*Math.sin(a)};});
   const txt=(lines,x,y)=>lines.length===1?`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central">${esc(lines[0])}</text>`
     :`<text x="${x}" y="${y}" text-anchor="middle"><tspan x="${x}" dy="-0.25em">${esc(lines[0])}</tspan><tspan x="${x}" dy="1.25em">${esc(lines[1])}</tspan></text>`;
   let h=`<svg viewBox="0 0 ${W} ${W}" role="group" aria-label="${esc(i.title)} 지식 그래프">`;
-  pos.forEach(p=>{h+=`<line class="edge ${p.rel?'rel':''} ${node===p.k?'on':''}" x1="${C}" y1="${C}" x2="${p.x}" y2="${p.y}"/>`;});
-  pos.forEach(p=>{
-    const on=node===p.k, cls=['node',p.rel?'rel':'',on?'cur':'',s.has(p.k)&&!on?'seen':''].join(' ');
-    const name=p.rel?`다른 이슈: ${p.label.join(' ')}`:`${p.label[0]}${on?' (지금 보는 곳)':''}`;
-    h+=`<g class="${cls}" data-k="${p.k}" tabindex="0" role="button" aria-label="${esc(name)}">${on?`<circle class="ring" cx="${p.x}" cy="${p.y}" r="46"/>`:''}<circle cx="${p.x}" cy="${p.y}" r="39"/>${txt(p.label,p.x,p.y)}</g>`;
-  });
-  const on=node==='core';
-  h+=`<g class="node core ${on?'cur':''}" data-k="core" tabindex="0" role="button" aria-label="핵심 요약${on?' (지금 보는 곳)':''}">${on?`<circle class="ring" cx="${C}" cy="${C}" r="65"/>`:''}<circle cx="${C}" cy="${C}" r="58"/>${txt(i.short,C,C)}</g></svg>`;
+  pos.forEach(p=>{h+=`<line class="edge ${p.rel?'rel':''}" data-e="${p.k}" x1="${C}" y1="${C}" x2="${p.x}" y2="${p.y}"/>`;});
+  pos.forEach(p=>{h+=`<g class="node ${p.rel?'rel':''}" data-k="${p.k}" tabindex="0" role="button" aria-label="${esc(p.name)}"><circle cx="${p.x}" cy="${p.y}" r="41"/>${txt(p.label,p.x,p.y)}</g>`;});
+  h+=`<g class="node core" data-k="core" tabindex="0" role="button" aria-label="세 줄 요약"><circle cx="${C}" cy="${C}" r="58"/>${txt(i.short,C,C)}</g></svg>`;
   $('#graph').innerHTML=h;
 }
-function li(p){
-  if(typeof p==='string')return `<li>${esc(p)}</li>`;
-  return `<li>${p.w?`<b>${esc(p.w)}</b> · `:''}${esc(p.t)}${p.c?'<span class="tag">주장</span>':''}</li>`;
+/* 지금 읽는 장을 그래프와 위쪽 경로에 표시 */
+function mark(k){
+  node=k;const s=seen[cur.id];s.add(k);
+  document.querySelectorAll('#graph .node').forEach(g=>{const on=g.dataset.k===k;g.classList.toggle('cur',on);g.classList.toggle('seen',!on&&s.has(g.dataset.k));if(on)g.setAttribute('aria-current','true');else g.removeAttribute('aria-current');});
+  document.querySelectorAll('#graph .edge').forEach(e=>e.classList.toggle('on',e.dataset.e===k));
+  const name=esc(cur.short.join(' '));
+  $('#crumbs').innerHTML=k==='core'?`<span class="here">${name}</span>`:`<button data-go="core">${name}</button><span>›</span><span class="here">${esc(chs(cur)[+k.slice(1)].k)}</span>`;
 }
-function drawPanel(){
-  const i=cur, seq=['core',...ORDER.filter(k=>has(i,k))], k=node, K=KIND[k], d=k==='core'?i.core:i.n[k];
-  let body='';
-  if(k==='core'&&i.image&&i.image.url) body+=`<figure class="hero">${imgTag(i.image,i.title)}<a class="credit" href="${esc(i.image.link)}" target="_blank" rel="noopener">사진 · ${esc(i.image.credit)}</a></figure>`;
-  if(k==='hist') body+=`<ol class="tl">${d.map(e=>`<li class="${e.next?'next':''}"><time>${esc(e.d)}${e.next?' · 예정':''}</time>${esc(e.t)}</li>`).join('')}</ol>`;
-  else if(k==='poll') body+=`${d.bars&&d.bars.length?`<div class="bars">${d.bars.map(b=>`<div class="bar"><div class="bl">${esc(b.l)}<small>${esc(b.s)}</small></div><div class="track"><i class="a" style="width:${+b.a[1]}%"></i><i class="b" style="width:${+b.b[1]}%"></i></div><div class="bv"><b>${esc(b.a[0])} ${+b.a[1]}%</b><b>${esc(b.b[0])} ${+b.b[1]}%</b></div></div>`).join('')}</div>`:''}<ul class="pts">${(d.pts||[]).map(li).join('')}</ul>`;
-  else body+=`<ul class="pts">${d.map(li).join('')}</ul>`;
-  const x=seq.indexOf(k), pv=seq[x-1], nx=seq[x+1];
-  const rel=(i.rel||[]).map(byId).filter(Boolean);
-  $('#panel').innerHTML=`<span class="kind">${K.l}</span><h2>${K.q}</h2>${body}
-    <div class="pager">${pv?`<button data-go="${pv}">← ${KIND[pv].l}</button>`:''}${nx?`<button class="nx" data-go="${nx}">${KIND[nx].l} →</button>`:''}</div>
-    ${!nx&&rel.length?`<div class="jump">${rel.map(r=>`<a href="#issue-${r.id}">이어서 보기: ${esc(r.short.join(' '))} →</a>`).join('')}</div>`:''}
-    <div class="srcs">출처 · ${(i.src||[]).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('')}</div>`;
-  $('#crumbs').innerHTML=`${k==='core'?`<span class="here">${esc(i.short.join(' '))}</span>`:`<button data-go="core">${esc(i.short.join(' '))}</button><span>›</span><span class="here">${K.l}</span>`}`;
+function barHtml(b){return `<div class="bar"><div class="bl">${esc(b.l)}<small>${esc(b.s)}</small></div><div class="track"><i class="a" style="width:${+b.a[1]}%"></i><i class="b" style="width:${+b.b[1]}%"></i></div><div class="bv"><b>${esc(b.a[0])} ${+b.a[1]}%</b><b>${esc(b.b[0])} ${+b.b[1]}%</b></div></div>`;}
+function drawStory(){
+  const i=cur, img=i.image&&i.image.url;
+  $('#quick').innerHTML=`${img?`<figure class="hero">${imgTag(i.image,i.title)}<a class="credit" href="${esc(i.image.link)}" target="_blank" rel="noopener">사진 · ${esc(i.image.credit)}</a></figure>`:''}<b>바쁘면 여기까지만</b><ul class="pts">${i.core.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  const rel=(i.rel||[]).map(byId).filter(Boolean), nx=ISSUES[ISSUES.indexOf(i)+1];
+  $('#story').innerHTML=chs(i).map((c,x)=>`<section class="ch" id="c${x}"><h2><span>${esc(c.q)}</span></h2>
+    ${c.rows&&c.rows.length?`<dl class="rows">${c.rows.map(w=>`<div><dt>${esc(w[0])}</dt><dd>${w[1]?`<strong>${esc(w[1])}</strong>`:''}${esc(w[2])}</dd></div>`).join('')}</dl>`:''}
+    ${c.bars&&c.bars.length?`<div class="bars">${c.bars.map(barHtml).join('')}</div>`:''}
+    ${c.p.map(t=>`<p>${esc(t)}</p>`).join('')}
+    <div class="srcs">출처 ${(c.src||[]).map(a=>`<a href="${esc(a[1])}" target="_blank" rel="noopener">${esc(a[0])}</a>`).join('')}</div></section>`).join('')
+    +`<div class="jump">${rel.map(o=>`<a href="#issue-${o.id}">이어지는 이슈: ${esc(o.short.join(' '))} →</a>`).join('')}${nx&&!rel.includes(nx)?`<a href="#issue-${nx.id}">다음 이슈: ${esc(nx.short.join(' '))} →</a>`:''}</div>`;
 }
-function go(k,scroll){
+function go(k){
   if(k.startsWith('rel:')){location.hash='issue-'+k.slice(4);return;}
-  node=k;seen[cur.id].add(k);drawGraph();drawPanel();
-  if(scroll&&matchMedia('(max-width:899px)').matches)$('#panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(k==='core')window.scrollTo({top:0,behavior:'smooth'});
+  else document.getElementById(k).scrollIntoView({behavior:'smooth',block:'start'});
 }
-$('#graph').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)go(g.dataset.k,true);});
-$('#graph').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.node');if(!g)return;e.preventDefault();const k=g.dataset.k;go(k,true);const f=document.querySelector(`.node[data-k="${k}"]`);if(f)f.focus();});
-$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,false);});
+let tick=0;
+addEventListener('scroll',()=>{
+  if(!cur||$('#view').hidden||tick)return;
+  tick=requestAnimationFrame(()=>{tick=0;
+    let k='core';document.querySelectorAll('.ch').forEach(c=>{if(c.getBoundingClientRect().top<=Math.min(innerHeight*.35,260))k=c.id;});
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4&&chs(cur).length)k='c'+(chs(cur).length-1);
+    if(k!==node)mark(k);});
+},{passive:true});
+$('#graph').addEventListener('click',e=>{const g=e.target.closest('.node');if(g)go(g.dataset.k);});
+$('#graph').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('.node');if(!g)return;e.preventDefault();go(g.dataset.k);});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go);});
 
 /* 목록으로 돌아오면 보던 카드 위치로 되돌린다 */
 let listY=0;
@@ -300,8 +302,8 @@ function route(){
   if(i&&wasList)listY=window.scrollY;
   $('#list').hidden=!!i;$('#view').hidden=!i;
   if(!i&&!wasList)window.scrollTo(0,listY);
-  if(i){cur=i;node='core';seen[i.id]=seen[i.id]||new Set();seen[i.id].add('core');
-    $('#dtitle').textContent=i.title;$('#done').textContent=i.one;drawGraph();drawPanel();window.scrollTo(0,0);}
+  if(i){cur=i;seen[i.id]=seen[i.id]||new Set();
+    $('#dtitle').textContent=i.title;$('#done').textContent=i.one;drawGraph();drawStory();mark('core');window.scrollTo(0,0);}
 }
 addEventListener('hashchange',route);
 

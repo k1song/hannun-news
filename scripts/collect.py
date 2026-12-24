@@ -27,7 +27,6 @@ KST = timezone(timedelta(hours=9))
 UA = "Mozilla/5.0 (compatible; hannun-news-digest/1.0)"
 
 CATS = {"pol", "eco", "int", "soc", "tech", "spo", "ent"}
-SECTIONS = ["bg", "issue", "sides", "poll", "now", "hist"]
 
 FEEDS = [
     ("주요", "https://news.google.com/rss?hl=ko&gl=KR&ceid=KR:ko"),
@@ -102,11 +101,22 @@ def find_image(src: list) -> dict | None:
     return None
 
 
+def story_src(issue: dict) -> list:
+    """이야기 각 장의 출처를 순서대로, 겹치지 않게 모은다."""
+    out, seen = [], set()
+    for c in issue.get("story", []):
+        for s in c.get("src", []):
+            if isinstance(s, list) and len(s) == 2 and s[1] not in seen:
+                seen.add(s[1])
+                out.append(s)
+    return out
+
+
 def images() -> int:
     doc = json.loads(LATEST.read_text(encoding="utf-8"))
     todo = [i for i in doc["issues"] if not (i.get("image") or {}).get("url")]
     with ThreadPoolExecutor(max_workers=5) as ex:
-        for issue, img in zip(todo, ex.map(lambda i: find_image(i.get("src", [])), todo)):
+        for issue, img in zip(todo, ex.map(lambda i: find_image(story_src(i)), todo)):
             issue["image"] = img
     LATEST.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
     got = sum(1 for i in doc["issues"] if i.get("image"))
@@ -145,36 +155,49 @@ def check() -> int:
             errs.append(f"{tag}: short 는 1~2개")
         i["short"] = short[:2]
         core = [c for c in i.get("core", []) if str(c).strip()]
-        if len(core) < 3:
-            errs.append(f"{tag}: core 불릿이 3개 미만")
-        i["core"] = core[:5]
-        n = i.get("n", {}) or {}
-        for k in list(n):
-            if k not in SECTIONS:
-                warns.append(f"{tag}: 모르는 항목 n.{k} 삭제")
-                n.pop(k)
-        for k in ("bg", "issue", "sides", "now"):
-            if k in n:
-                n[k] = [p for p in n[k] if (p if isinstance(p, str) else p.get("t", "")).strip()][:5]
-        if "hist" in n:
-            n["hist"] = n["hist"][:7]
-        if "poll" in n:
+        if len(core) != 3:
+            errs.append(f"{tag}: core 는 정확히 3줄이어야 합니다 (지금 {len(core)}줄)")
+        i["core"] = core
+        for k in ("n", "src"):
+            i.pop(k, None)
+        story = i.get("story", [])
+        if not 4 <= len(story) <= 8:
+            errs.append(f"{tag}: story 는 4~8장이어야 합니다 (지금 {len(story)}장)")
+        names = [str(c.get("k", "")) for c in story]
+        if len(set(names)) != len(names):
+            errs.append(f"{tag}: 장 이름 k 가 겹칩니다")
+        for y, c in enumerate(story):
+            t2 = f"{tag} {y + 1}장"
+            if not 1 <= len(str(c.get("k", "")).strip()) <= 8:
+                errs.append(f"{t2}: k 는 1~8자")
+            if not str(c.get("q", "")).strip():
+                errs.append(f"{t2}: 질문 q 가 비었습니다")
+            c["p"] = [t for t in c.get("p", []) if str(t).strip()]
+            if not c["p"] and not c.get("rows"):
+                errs.append(f"{t2}: 본문이 없습니다")
+            if any(not isinstance(w, list) or len(w) != 3 for w in c.get("rows", [])):
+                errs.append(f"{t2}: rows 는 [이름, 큰 글씨, 설명] 세 칸")
             bars = []
-            for b in n["poll"].get("bars", [])[:3]:
+            for b in c.get("bars", []):
                 try:
                     a, bb = float(b["a"][1]), float(b["b"][1])
-                    if 0 <= a and 0 <= bb and a + bb <= 100.5:
-                        bars.append(b)
-                    else:
-                        warns.append(f"{tag}: 합이 100을 넘는 여론 막대 삭제")
+                    ok = 0 <= a and 0 <= bb and a + bb <= 100.5 and b["l"] and b["s"]
                 except Exception:
-                    warns.append(f"{tag}: 형식이 틀린 여론 막대 삭제")
-            n["poll"] = {"bars": bars, "pts": n["poll"].get("pts", [])[:3]}
-        i["n"] = {k: v for k, v in n.items() if v and (k != "poll" or v["bars"] or v["pts"])}
-        src = [s for s in i.get("src", []) if isinstance(s, list) and len(s) == 2 and str(s[1]).startswith("http")]
-        if not src:
-            errs.append(f"{tag}: 출처(src)가 없습니다")
-        i["src"] = src[:5]
+                    ok = False
+                if ok:
+                    bars.append(b)
+                else:
+                    warns.append(f"{t2}: 형식이 틀린 여론 막대 삭제")
+            c.pop("bars", None)
+            if bars:
+                c["bars"] = bars
+            src = [s for s in c.get("src", []) if isinstance(s, list) and len(s) == 2 and str(s[1]).startswith("http")]
+            if not src:
+                errs.append(f"{t2}: 출처(src)가 없습니다")
+            c["src"] = src[:4]
+        size = sum(len(t) for c in story for t in c["p"])
+        if size < 900:
+            warns.append(f"{tag}: 글이 짧습니다 ({size}자)")
         i.setdefault("image", None)
 
     for i in issues:
